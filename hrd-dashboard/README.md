@@ -2,7 +2,7 @@
 
 Dashboard analitik HR interaktif untuk memantau headcount, turnover, gaji, dan performa karyawan, dengan **Google Sheets sebagai database** dan **Google Apps Script sebagai REST API**.
 
-**🔗 Live demo:** https://USERNAME.github.io/hrd-dashboard/
+**🔗 Live demo:** https://rafisasputra1999.github.io/hrd-dashboard/
 *(Demo publik berjalan di mode preview dengan data sampel. Perubahan data tersimpan di memori browser saja.)*
 
 ![Overview](screenshots/overview.png)
@@ -28,7 +28,7 @@ HTML, CSS (Bootstrap 5), JavaScript (vanilla), Chart.js, Google Apps Script, Goo
 4. Di `index.html`, ganti `API_URL = "URL_WEB_APP_ANDA"` dengan URL tersebut.
 5. Buka `index.html` di browser. Setelah mengubah kode Apps Script, buat **New version** di Manage deployments agar URL menjalankan kode terbaru.
 
-> ⚠️ Karena akses Web App "Anyone" dan `API_URL` terlihat di source code, jangan memakai data karyawan sungguhan dan jangan commit URL pribadi ke repo publik.
+> ⚠️ Karena akses Web App "Anyone" dan `API_URL` terlihat di source code, jadi data yang dipakai adalah data  dummy karyawan dan jangan commit URL pribadi ke repo publik.
 
 ## API (Apps Script)
 
