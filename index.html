@@ -161,6 +161,19 @@
           overflow: hidden;
         }
       }
+      .lock-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        background: var(--bg-body);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      .lock-screen[hidden] {
+        display: none;
+      }
       #toastHost {
         max-width: 100%;
       }
@@ -213,6 +226,46 @@
     </style>
   </head>
   <body>
+    <!-- LAYAR KUNCI (hanya aktif di mode live; mode preview tidak memakainya) -->
+    <div
+      class="lock-screen"
+      id="lockScreen"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lockTitle"
+      hidden
+    >
+      <form class="content-card w-100" id="lockForm" style="max-width: 380px">
+        <div class="brand-logo mb-3">
+          <span class="brand-icon"><i class="bi bi-lock-fill"></i></span
+          ><span id="lockTitle">PNR People Analytics</span>
+        </div>
+        <p class="text-muted small mb-3">
+          Masukkan passcode untuk membuka dashboard.
+        </p>
+        <label class="form-label small text-muted" for="lockPass"
+          >Passcode</label
+        >
+        <input
+          type="password"
+          id="lockPass"
+          class="form-control mb-2"
+          autocomplete="current-password"
+          required
+        />
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="lockRemember" />
+          <label class="form-check-label small" for="lockRemember"
+            >Ingat di perangkat ini</label
+          >
+        </div>
+        <div class="text-danger small mb-2" id="lockError" role="alert"></div>
+        <button type="submit" class="btn btn-primary w-100" id="lockBtn">
+          Masuk
+        </button>
+      </form>
+    </div>
+
     <nav class="navbar-custom sticky-top mb-4">
       <div
         class="container-xxl d-flex flex-wrap justify-content-between align-items-center gap-3"
@@ -243,11 +296,22 @@
             </button>
           </li>
         </ul>
-        <span
-          id="syncStatus"
-          class="badge rounded-pill text-bg-light border px-3 py-2"
-          ><i class="bi bi-arrow-repeat text-primary me-1"></i> Memuat...</span
-        >
+        <div class="d-flex align-items-center gap-2">
+          <span
+            id="syncStatus"
+            class="badge rounded-pill text-bg-light border px-3 py-2"
+            ><i class="bi bi-arrow-repeat text-primary me-1"></i>
+            Memuat...</span
+          >
+          <button
+            type="button"
+            id="logoutBtn"
+            class="btn btn-sm btn-outline-secondary"
+            hidden
+          >
+            <i class="bi bi-box-arrow-right me-1"></i>Keluar
+          </button>
+        </div>
       </div>
     </nav>
 
@@ -764,21 +828,127 @@
       const todayStr = () => new Date().toLocaleDateString("sv-SE"); // yyyy-mm-dd, zona waktu lokal
       const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+      // ---------- AUTENTIKASI (passcode -> token sesi dari server) ----------
+      class AuthError extends Error {}
+      const TOKEN_KEY = "hrd_token";
+      const getToken = () => {
+        try {
+          return (
+            sessionStorage.getItem(TOKEN_KEY) ||
+            localStorage.getItem(TOKEN_KEY) ||
+            ""
+          );
+        } catch (_) {
+          return "";
+        }
+      };
+      const clearToken = () => {
+        try {
+          sessionStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(TOKEN_KEY);
+        } catch (_) {}
+      };
+      const saveToken = (t, remember) => {
+        clearToken();
+        try {
+          (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, t);
+        } catch (_) {}
+      };
+
+      function showLock(msg) {
+        document.getElementById("lockError").innerText = msg || "";
+        document.getElementById("lockScreen").hidden = false;
+        document.getElementById("logoutBtn").hidden = true;
+        setTimeout(() => document.getElementById("lockPass").focus(), 0);
+      }
+      function hideLock() {
+        document.getElementById("lockScreen").hidden = true;
+        document.getElementById("logoutBtn").hidden = IS_PREVIEW;
+      }
+
       async function postAction(payload) {
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, token: getToken() }),
         });
         let json = null;
         try {
           json = await res.json();
         } catch (_) {
-          /* respons non-JSON diabaikan */
+          /* ditangani di bawah */
         }
-        if (json && json.status === "error") throw new Error(json.message);
+        if (!json)
+          throw new Error(
+            "Respons server tidak valid. Pastikan Apps Script sudah di-deploy versi terbaru.",
+          );
+        if (json.status === "error") {
+          if (json.code === "UNAUTHORIZED") {
+            clearToken();
+            allEmployees = [];
+            showLock(json.message);
+            throw new AuthError(json.message);
+          }
+          throw new Error(json.message);
+        }
         return json;
       }
+
+      document
+        .getElementById("lockForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("lockBtn");
+          const err = document.getElementById("lockError");
+          err.innerText = "";
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span>Memeriksa...';
+          try {
+            const res = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "login",
+                passcode: document.getElementById("lockPass").value,
+              }),
+            });
+            const json = await res.json().catch(() => null);
+            if (!json)
+              throw new Error(
+                "Respons server tidak valid. Periksa API_URL dan deployment Apps Script.",
+              );
+            if (json.status !== "success")
+              throw new Error(json.message || "Gagal masuk");
+            saveToken(
+              json.token,
+              document.getElementById("lockRemember").checked,
+            );
+            document.getElementById("lockPass").value = "";
+            hideLock();
+            await loadData();
+            showToast("success", "Berhasil masuk");
+          } catch (ex) {
+            err.innerText = ex.message;
+            document.getElementById("lockPass").select();
+          } finally {
+            btn.disabled = false;
+            btn.innerText = "Masuk";
+          }
+        });
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          try {
+            await postAction({ action: "logout" });
+          } catch (_) {
+            /* sesi sudah tidak valid, abaikan */
+          }
+          clearToken();
+          allEmployees = [];
+          showLock("Anda sudah keluar.");
+        });
 
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const busyIds = new Map(); // EmployeeID -> "update" | "delete" (baris sedang diproses)
@@ -893,12 +1063,16 @@
           updateDashboard();
           return;
         }
+        if (!getToken()) {
+          lastLoadOk = false;
+          setBadge("bi-lock-fill", "secondary", "Terkunci");
+          showLock();
+          return;
+        }
         try {
           setBadge("bi-arrow-repeat", "primary", "Sinkronisasi...");
-          const res = await fetch(API_URL);
-          const json = await res.json();
-          if (json && json.status === "error") throw new Error(json.message);
-          const raw = Array.isArray(json) ? json : json.data || [];
+          const json = await postAction({ action: "list" });
+          const raw = json.data || [];
           allEmployees = raw.map(normalizeRecord);
           const hasFields =
             allEmployees.length &&
@@ -916,6 +1090,10 @@
           updateDashboard();
         } catch (err) {
           lastLoadOk = false;
+          if (err instanceof AuthError) {
+            setBadge("bi-lock-fill", "secondary", "Terkunci");
+            return;
+          }
           setBadge("bi-exclamation-triangle-fill", "danger", "Gagal Koneksi");
           console.error(err);
         }
@@ -1450,6 +1628,7 @@
       new ResizeObserver(syncNavH).observe(navEl);
 
       document.getElementById("hireDate").value = todayStr();
+      document.getElementById("logoutBtn").hidden = IS_PREVIEW || !getToken();
       loadData();
     </script>
   </body>
