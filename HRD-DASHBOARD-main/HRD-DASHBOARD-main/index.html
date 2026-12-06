@@ -1,0 +1,1635 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HRD Executive Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg-body: #f8fafc;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --primary-accent: #2563eb;
+        --card-radius: 14px;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg-body);
+        color: var(--text-main);
+      }
+      .navbar-custom {
+        background: #fff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 0.9rem 0;
+      }
+      .brand-logo {
+        font-weight: 700;
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-icon {
+        background: var(--primary-accent);
+        color: #fff;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .kpi-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--card-radius);
+        padding: 1.25rem;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        height: 100%;
+      }
+      .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+      }
+      .kpi-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+      }
+      .kpi-value {
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin: 0.5rem 0 0.1rem;
+      }
+      .content-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--card-radius);
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+      }
+      .card-header-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+      }
+      .nav-pills .nav-link {
+        color: var(--text-muted);
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+      }
+      .nav-pills .nav-link.active {
+        background: var(--primary-accent);
+        color: #fff;
+      }
+      .table thead th {
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom: none;
+        white-space: nowrap;
+      }
+      :root {
+        --nav-h: 64px;
+      }
+      .slicer-wrap {
+        position: sticky;
+        top: calc(var(--nav-h) + 12px);
+        z-index: 1010;
+        align-self: flex-start;
+      }
+      .slicer-card {
+        padding: 1rem 1.1rem;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      }
+      #slicerBody {
+        max-height: calc(100vh - var(--nav-h) - 150px);
+        overflow-y: auto;
+        margin-top: 0.9rem;
+        padding-right: 2px;
+      }
+      @media (max-width: 991.98px) {
+        .slicer-wrap {
+          top: calc(var(--nav-h) + 6px);
+        }
+        #slicerBody {
+          max-height: 55vh;
+        }
+        .kpi-value {
+          font-size: 1.35rem;
+        }
+        .kpi-card {
+          padding: 1rem;
+        }
+      }
+      @media (max-width: 575.98px) {
+        .navbar-custom .nav-link {
+          padding: 0.4rem 0.7rem;
+          font-size: 0.875rem;
+        }
+        .content-card {
+          padding: 1.1rem;
+        }
+      }
+      @media (min-width: 992px) {
+        .slicer-card {
+          max-height: calc(100vh - var(--nav-h) - 24px);
+          overflow: hidden;
+        }
+      }
+      .lock-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        background: var(--bg-body);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      .lock-screen[hidden] {
+        display: none;
+      }
+      #toastHost {
+        max-width: 100%;
+      }
+      #toastHost .toast {
+        min-width: 280px;
+        background: #fff;
+      }
+      tr.row-busy {
+        opacity: 0.55;
+      }
+      .chip {
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #475569;
+        border-radius: 999px;
+        padding: 0.25rem 0.75rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .chip:hover {
+        background: #f1f5f9;
+      }
+      .chip.on {
+        background: var(--primary-accent);
+        border-color: var(--primary-accent);
+        color: #fff;
+      }
+      .chip:focus-visible {
+        outline: 2px solid var(--primary-accent);
+        outline-offset: 2px;
+      }
+      .slicer-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+      }
+      .badge-soft-success {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge-soft-danger {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LAYAR KUNCI (hanya aktif di mode live; mode preview tidak memakainya) -->
+    <div
+      class="lock-screen"
+      id="lockScreen"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lockTitle"
+      hidden
+    >
+      <form class="content-card w-100" id="lockForm" style="max-width: 380px">
+        <div class="brand-logo mb-3">
+          <span class="brand-icon"><i class="bi bi-lock-fill"></i></span
+          ><span id="lockTitle">PNR People Analytics</span>
+        </div>
+        <p class="text-muted small mb-3">
+          Masukkan passcode untuk membuka dashboard.
+        </p>
+        <label class="form-label small text-muted" for="lockPass"
+          >Passcode</label
+        >
+        <input
+          type="password"
+          id="lockPass"
+          class="form-control mb-2"
+          autocomplete="current-password"
+          required
+        />
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="lockRemember" />
+          <label class="form-check-label small" for="lockRemember"
+            >Ingat di perangkat ini</label
+          >
+        </div>
+        <div class="text-danger small mb-2" id="lockError" role="alert"></div>
+        <button type="submit" class="btn btn-primary w-100" id="lockBtn">
+          Masuk
+        </button>
+      </form>
+    </div>
+
+    <nav class="navbar-custom sticky-top mb-4">
+      <div
+        class="container-xxl d-flex flex-wrap justify-content-between align-items-center gap-3"
+      >
+        <div class="brand-logo">
+          <span class="brand-icon"><i class="bi bi-people-fill"></i></span
+          ><span>PNR People Analytics</span>
+        </div>
+        <ul class="nav nav-pills" role="tablist">
+          <li class="nav-item">
+            <button
+              class="nav-link active"
+              data-bs-toggle="pill"
+              data-bs-target="#overview-pane"
+              type="button"
+            >
+              <i class="bi bi-grid-1x2 me-1"></i> Overall Overview
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              data-bs-toggle="pill"
+              data-bs-target="#manage-pane"
+              type="button"
+            >
+              <i class="bi bi-database-gear me-1"></i> Kelola Data Pekerja
+            </button>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <span
+            id="syncStatus"
+            class="badge rounded-pill text-bg-light border px-3 py-2"
+            ><i class="bi bi-arrow-repeat text-primary me-1"></i>
+            Memuat...</span
+          >
+          <button
+            type="button"
+            id="logoutBtn"
+            class="btn btn-sm btn-outline-secondary"
+            hidden
+          >
+            <i class="bi bi-box-arrow-right me-1"></i>Keluar
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container-xxl pb-5">
+      <div class="tab-content">
+        <!-- TAB 1: OVERVIEW -->
+        <div class="tab-pane fade show active" id="overview-pane">
+          <div class="row g-3 align-items-start">
+            <!-- SLICER: sidebar sticky di layar lebar, bar sticky di atas pada layar kecil -->
+            <aside class="col-12 col-lg-3 slicer-wrap">
+              <div class="content-card slicer-card">
+                <div
+                  class="d-flex align-items-center justify-content-between gap-2"
+                >
+                  <div class="card-header-title mb-0">
+                    <i class="bi bi-funnel text-primary me-2"></i>Slicer
+                    <span
+                      class="badge text-bg-primary rounded-pill ms-1"
+                      id="slicerBadge"
+                      hidden
+                      >0</span
+                    >
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      id="slicerReset"
+                      class="btn btn-sm btn-outline-secondary"
+                    >
+                      <i class="bi bi-x-circle me-1"></i>Reset
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary d-lg-none"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#slicerBody"
+                      aria-controls="slicerBody"
+                      aria-expanded="false"
+                    >
+                      <i class="bi bi-sliders me-1"></i>Filter
+                    </button>
+                  </div>
+                </div>
+                <small class="text-muted d-block mt-2" id="slicerCount"></small>
+                <div class="collapse d-lg-block" id="slicerBody">
+                  <div class="row g-3 mt-0" id="slicerGroups"></div>
+                </div>
+              </div>
+            </aside>
+
+            <div class="col-12 col-lg-9">
+              <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                  <div class="kpi-card">
+                    <div
+                      class="d-flex justify-content-between align-items-center"
+                    >
+                      <span class="text-muted small fw-medium"
+                        >Total Populasi Data</span
+                      >
+                      <div
+                        class="kpi-icon bg-primary bg-opacity-10 text-primary"
+                      >
+                        <i class="bi bi-person-badge"></i>
+                      </div>
+                    </div>
+                    <div class="kpi-value" id="totalEmp">-</div>
+                    <small class="text-muted">Seluruh catatan karyawan</small>
+                  </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                  <div class="kpi-card">
+                    <div
+                      class="d-flex justify-content-between align-items-center"
+                    >
+                      <span class="text-muted small fw-medium"
+                        >Karyawan Active</span
+                      >
+                      <div
+                        class="kpi-icon bg-success bg-opacity-10 text-success"
+                      >
+                        <i class="bi bi-person-check"></i>
+                      </div>
+                    </div>
+                    <div class="kpi-value text-success" id="activeEmp">-</div>
+                    <small class="text-muted" id="activeRate"
+                      >- dari total data</small
+                    >
+                  </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                  <div class="kpi-card">
+                    <div
+                      class="d-flex justify-content-between align-items-center"
+                    >
+                      <span class="text-muted small fw-medium"
+                        >Terminated (Turnover)</span
+                      >
+                      <div class="kpi-icon bg-danger bg-opacity-10 text-danger">
+                        <i class="bi bi-person-dash"></i>
+                      </div>
+                    </div>
+                    <div class="kpi-value text-danger" id="termEmp">-</div>
+                    <small class="text-muted" id="termRate"
+                      >Tingkat turnover: -</small
+                    >
+                  </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                  <div class="kpi-card">
+                    <div
+                      class="d-flex justify-content-between align-items-center"
+                    >
+                      <span class="text-muted small fw-medium"
+                        >Rata-Rata Gaji &amp; Rating</span
+                      >
+                      <div
+                        class="kpi-icon bg-warning bg-opacity-10 text-warning"
+                      >
+                        <i class="bi bi-cash-stack"></i>
+                      </div>
+                    </div>
+                    <div class="kpi-value" id="avgSalary">-</div>
+                    <small class="text-muted" id="avgRating"
+                      >Skor Performa: - / 5.0</small
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-12 col-xl-7">
+                  <div class="content-card h-100">
+                    <div class="card-header-title">
+                      Distribusi Karyawan per Departemen (Active vs Terminated)
+                    </div>
+                    <canvas id="deptChart" height="140"></canvas>
+                  </div>
+                </div>
+                <div class="col-12 col-xl-5">
+                  <div class="content-card h-100">
+                    <div class="card-header-title">
+                      Rata-Rata Gaji per Departemen (USD)
+                    </div>
+                    <canvas id="salaryChart" height="195"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-4">
+                  <div class="content-card h-100">
+                    <div class="card-header-title">
+                      Komposisi Gender (Active)
+                    </div>
+                    <div style="max-width: 240px; margin: 0 auto">
+                      <canvas id="genderChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                  <div class="content-card h-100">
+                    <div class="card-header-title">
+                      Distribusi Performance Rating
+                    </div>
+                    <canvas id="ratingChart" height="210"></canvas>
+                  </div>
+                </div>
+                <div class="col-12 col-xl-4">
+                  <div class="content-card h-100">
+                    <div class="card-header-title">
+                      Top Departemen (Karyawan Aktif)
+                    </div>
+                    <div
+                      id="deptSummaryList"
+                      class="d-flex flex-column gap-2 mt-2"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- /col konten -->
+          </div>
+          <!-- /row slicer + konten -->
+        </div>
+
+        <!-- TAB 2: KELOLA DATA -->
+        <div class="tab-pane fade" id="manage-pane">
+          <div class="content-card mb-4">
+            <div class="card-header-title">
+              <i class="bi bi-person-plus text-primary me-2"></i>Input Data
+              Pekerja Baru
+            </div>
+            <form id="addForm" class="row g-3">
+              <div class="col-md-2">
+                <label class="form-label small text-muted">Employee ID</label
+                ><input
+                  type="text"
+                  id="empId"
+                  class="form-control"
+                  placeholder="PNR-3001"
+                  required
+                />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small text-muted">Nama Lengkap</label
+                ><input
+                  type="text"
+                  id="fullName"
+                  class="form-control"
+                  placeholder="Nama Karyawan"
+                  required
+                />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small text-muted">Departemen</label>
+                <select id="dept" class="form-select" required>
+                  <option>Production</option>
+                  <option>Quality Control</option>
+                  <option>Sales</option>
+                  <option>IT Support</option>
+                  <option>Finance</option>
+                  <option>Human Resources</option>
+                  <option>Logistics</option>
+                  <option>Marketing</option>
+                  <option>Research &amp; Development</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small text-muted"
+                  >Jabatan (Job Title)</label
+                ><input
+                  type="text"
+                  id="jobTitle"
+                  class="form-control"
+                  placeholder="Contoh: Recruiter"
+                  required
+                />
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small text-muted">Gender</label>
+                <select id="gender" class="form-select">
+                  <option>Male</option>
+                  <option>Female</option>
+                  <option>Non-binary</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small text-muted"
+                  >Gaji Tahunan ($)</label
+                ><input
+                  type="number"
+                  id="salary"
+                  class="form-control"
+                  min="0"
+                  placeholder="75000"
+                  required
+                />
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small text-muted">Rating (1-5)</label
+                ><input
+                  type="number"
+                  id="rating"
+                  class="form-control"
+                  min="1"
+                  max="5"
+                  value="3"
+                  required
+                />
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small text-muted">Tanggal Masuk</label
+                ><input
+                  type="date"
+                  id="hireDate"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                  Simpan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="content-card">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+            >
+              <div class="card-header-title mb-0">Database Pekerja</div>
+              <div class="d-flex gap-2">
+                <input
+                  type="search"
+                  id="searchInput"
+                  class="form-control form-control-sm"
+                  placeholder="Cari ID, nama, departemen..."
+                  style="min-width: 240px"
+                />
+                <select
+                  id="statusFilter"
+                  class="form-select form-select-sm"
+                  style="width: auto"
+                >
+                  <option value="ALL">Semua Status</option>
+                  <option value="Active">Active</option>
+                  <option value="Terminated">Terminated</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle small">
+                <thead>
+                  <tr>
+                    <th>EmployeeID</th>
+                    <th>FullName</th>
+                    <th>Department</th>
+                    <th>JobTitle</th>
+                    <th>Gender</th>
+                    <th>Salary</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                    <th>Tgl Terminasi</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="empTable"></tbody>
+              </table>
+            </div>
+            <small class="text-muted"
+              >Menampilkan maksimal 30 data terbaru sesuai filter.</small
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="toast-container position-fixed bottom-0 end-0 p-3"
+      id="toastHost"
+      style="z-index: 2000"
+    ></div>
+
+    <!-- MODAL UPDATE STATUS -->
+    <div
+      class="modal fade"
+      id="editModal"
+      tabindex="-1"
+      aria-labelledby="editModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="editForm">
+          <div class="modal-header">
+            <h5 class="modal-title fs-6 fw-semibold" id="editModalTitle">
+              Update Status Karyawan
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3 p-2 rounded bg-light small" id="editInfo"></div>
+            <div class="mb-3">
+              <label class="form-label small text-muted" for="editStatus"
+                >Status baru</label
+              >
+              <select id="editStatus" class="form-select">
+                <option value="Active">Active</option>
+                <option value="Terminated">Terminated</option>
+              </select>
+            </div>
+            <div class="mb-1" id="editDateGroup">
+              <label class="form-label small text-muted" for="editDate"
+                >Tanggal terminasi</label
+              >
+              <input type="date" id="editDate" class="form-control" />
+            </div>
+            <small class="text-muted" id="editHint"></small>
+            <div
+              class="text-danger small mt-2"
+              id="editError"
+              role="alert"
+            ></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+              Batal
+            </button>
+            <button type="submit" class="btn btn-primary" id="editSave">
+              Simpan perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // TEMPEL URL WEB APP APPS SCRIPT ANDA DI SINI  
+      const API_URL = "https://script.google.com/macros/s/AKfycby0JVnzIjr4Wk3ziFi7pvFAeDnvCYOiXbJqND2MFqRHNq9tYnnqSYjTc1qHQdo_ZGs/exec";
+      const IS_PREVIEW = !API_URL || API_URL === "URL_WEB_APP_ANDA";
+      let allEmployees = [];
+      let charts = {};
+
+      // Data cadangan agar tampilan bisa dicoba tanpa API
+      const SAMPLE_DATA = [
+        {
+          EmployeeID: "PNR-1001",
+          FullName: "Aditya Brown",
+          Department: "Quality Control",
+          JobTitle: "QC Inspector",
+          Gender: "Non-binary",
+          Salary: 65904,
+          PerformanceRating: 4,
+          Status: "Active",
+        },
+        {
+          EmployeeID: "PNR-1002",
+          FullName: "Anika Patel",
+          Department: "Research & Development",
+          JobTitle: "Research Lead",
+          Gender: "Female",
+          Salary: 104527,
+          PerformanceRating: 3,
+          Status: "Active",
+        },
+        {
+          EmployeeID: "PNR-1003",
+          FullName: "David Singh",
+          Department: "Production",
+          JobTitle: "Production Worker",
+          Gender: "Female",
+          Salary: 82496,
+          PerformanceRating: 3,
+          Status: "Active",
+        },
+        {
+          EmployeeID: "PNR-1004",
+          FullName: "Aarav Taylor",
+          Department: "Production",
+          JobTitle: "Line Supervisor",
+          Gender: "Male",
+          Salary: 79690,
+          PerformanceRating: 2,
+          Status: "Terminated",
+        },
+        {
+          EmployeeID: "PNR-1005",
+          FullName: "John Smith",
+          Department: "Logistics",
+          JobTitle: "Warehouse Associate",
+          Gender: "Non-binary",
+          Salary: 71019,
+          PerformanceRating: 5,
+          Status: "Active",
+        },
+        {
+          EmployeeID: "PNR-1006",
+          FullName: "Michael Taylor",
+          Department: "IT Support",
+          JobTitle: "IT Technician",
+          Gender: "Non-binary",
+          Salary: 82965,
+          PerformanceRating: 3,
+          Status: "Active",
+        },
+        {
+          EmployeeID: "PNR-1008",
+          FullName: "Rohan Taylor",
+          Department: "Sales",
+          JobTitle: "Account Manager",
+          Gender: "Male",
+          Salary: 136993,
+          PerformanceRating: 2,
+          Status: "Active",
+        },
+        {
+          EmployeeID: "PNR-1014",
+          FullName: "Sarah Smith",
+          Department: "Finance",
+          JobTitle: "Financial Analyst",
+          Gender: "Non-binary",
+          Salary: 82440,
+          PerformanceRating: 3,
+          Status: "Terminated",
+        },
+        {
+          EmployeeID: "PNR-1028",
+          FullName: "John Brown",
+          Department: "Human Resources",
+          JobTitle: "Recruiter",
+          Gender: "Female",
+          Salary: 64132,
+          PerformanceRating: 4,
+          Status: "Active",
+        },
+        {
+          EmployeeID: "PNR-1048",
+          FullName: "Aditya Williams",
+          Department: "Marketing",
+          JobTitle: "Marketing Coordinator",
+          Gender: "Non-binary",
+          Salary: 76781,
+          PerformanceRating: 5,
+          Status: "Active",
+        },
+      ];
+
+      const todayStr = () => new Date().toLocaleDateString("sv-SE"); // yyyy-mm-dd, zona waktu lokal
+      const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+      // ---------- AUTENTIKASI (passcode -> token sesi dari server) ----------
+      class AuthError extends Error {}
+      const TOKEN_KEY = "hrd_token";
+      const getToken = () => {
+        try {
+          return (
+            sessionStorage.getItem(TOKEN_KEY) ||
+            localStorage.getItem(TOKEN_KEY) ||
+            ""
+          );
+        } catch (_) {
+          return "";
+        }
+      };
+      const clearToken = () => {
+        try {
+          sessionStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(TOKEN_KEY);
+        } catch (_) {}
+      };
+      const saveToken = (t, remember) => {
+        clearToken();
+        try {
+          (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, t);
+        } catch (_) {}
+      };
+
+      function showLock(msg) {
+        document.getElementById("lockError").innerText = msg || "";
+        document.getElementById("lockScreen").hidden = false;
+        document.getElementById("logoutBtn").hidden = true;
+        setTimeout(() => document.getElementById("lockPass").focus(), 0);
+      }
+      function hideLock() {
+        document.getElementById("lockScreen").hidden = true;
+        document.getElementById("logoutBtn").hidden = IS_PREVIEW;
+      }
+
+      async function postAction(payload) {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...payload, token: getToken() }),
+        });
+        let json = null;
+        try {
+          json = await res.json();
+        } catch (_) {
+          /* ditangani di bawah */
+        }
+        if (!json)
+          throw new Error(
+            "Respons server tidak valid. Pastikan Apps Script sudah di-deploy versi terbaru.",
+          );
+        if (json.status === "error") {
+          if (json.code === "UNAUTHORIZED") {
+            clearToken();
+            allEmployees = [];
+            showLock(json.message);
+            throw new AuthError(json.message);
+          }
+          throw new Error(json.message);
+        }
+        return json;
+      }
+
+      document
+        .getElementById("lockForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("lockBtn");
+          const err = document.getElementById("lockError");
+          err.innerText = "";
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span>Memeriksa...';
+          try {
+            const res = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "login",
+                passcode: document.getElementById("lockPass").value,
+              }),
+            });
+            const json = await res.json().catch(() => null);
+            if (!json)
+              throw new Error(
+                "Respons server tidak valid. Periksa API_URL dan deployment Apps Script.",
+              );
+            if (json.status !== "success")
+              throw new Error(json.message || "Gagal masuk");
+            saveToken(
+              json.token,
+              document.getElementById("lockRemember").checked,
+            );
+            document.getElementById("lockPass").value = "";
+            hideLock();
+            await loadData();
+            showToast("success", "Berhasil masuk");
+          } catch (ex) {
+            err.innerText = ex.message;
+            document.getElementById("lockPass").select();
+          } finally {
+            btn.disabled = false;
+            btn.innerText = "Masuk";
+          }
+        });
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          try {
+            await postAction({ action: "logout" });
+          } catch (_) {
+            /* sesi sudah tidak valid, abaikan */
+          }
+          clearToken();
+          allEmployees = [];
+          showLock("Anda sudah keluar.");
+        });
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const busyIds = new Map(); // EmployeeID -> "update" | "delete" (baris sedang diproses)
+      let lastLoadOk = true;
+
+      // ---------- NOTIFIKASI (menunggu / selesai / gagal) ----------
+      const TOAST_ICON = {
+        pending:
+          '<span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>',
+        success: '<i class="bi bi-check-circle-fill text-success"></i>',
+        error: '<i class="bi bi-x-circle-fill text-danger"></i>',
+      };
+      function showToast(type, msg) {
+        const el = document.createElement("div");
+        el.className = "toast border-0 shadow";
+        el.innerHTML =
+          '<div class="d-flex"><div class="toast-body d-flex align-items-start gap-2 flex-grow-1"><span class="toast-icon pt-1"></span><span class="toast-msg"></span></div><button type="button" class="btn-close m-3 ms-0" data-bs-dismiss="toast" aria-label="Tutup"></button></div>';
+        document.getElementById("toastHost").appendChild(el);
+        const t = new bootstrap.Toast(el, { autohide: false });
+        let timer;
+        const set = (ty, m) => {
+          el.setAttribute("role", ty === "error" ? "alert" : "status");
+          el.querySelector(".toast-icon").innerHTML = TOAST_ICON[ty];
+          el.querySelector(".toast-msg").textContent = m;
+          clearTimeout(timer);
+          if (ty !== "pending")
+            timer = setTimeout(() => t.hide(), ty === "error" ? 7000 : 4000);
+        };
+        el.addEventListener("hidden.bs.toast", () => el.remove());
+        set(type, msg);
+        t.show();
+        return {
+          success: (m) => set("success", m),
+          error: (m) => set("error", m),
+        };
+      }
+
+      // Jalankan aksi dengan toast "menunggu" lalu "selesai"/"gagal". Mengembalikan {ok, error}.
+      async function runAction(pendingMsg, successMsg, fn) {
+        const t = showToast("pending", pendingMsg);
+        try {
+          await fn();
+          if (!lastLoadOk)
+            throw new Error(
+              "Perubahan tersimpan, tetapi gagal memuat ulang data. Coba refresh.",
+            );
+          t.success(successMsg);
+          return { ok: true };
+        } catch (err) {
+          t.error("Gagal: " + err.message);
+          return { ok: false, error: err.message };
+        }
+      }
+
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const setBadge = (icon, color, text) => {
+        document.getElementById("syncStatus").innerHTML =
+          `<i class="bi ${icon} text-${color} me-1"></i> ${text}`;
+      };
+
+      const FIELDS = [
+        "EmployeeID",
+        "FullName",
+        "Department",
+        "JobTitle",
+        "Email",
+        "Gender",
+        "HireDate",
+        "TerminationDate",
+        "Salary",
+        "ManagerID",
+        "PerformanceRating",
+        "Status",
+      ];
+      function normalizeRecord(raw) {
+        // Cocokkan nama kolom tanpa peduli huruf besar/kecil, spasi, atau underscore
+        const map = {};
+        Object.keys(raw).forEach((k) => {
+          map[k.toLowerCase().replace(/[\s_]/g, "")] = raw[k];
+        });
+        const o = { ...raw };
+        FIELDS.forEach((f) => {
+          const v = map[f.toLowerCase()];
+          if (v !== undefined) o[f] = v;
+        });
+        const st = String(o.Status ?? "")
+          .trim()
+          .toLowerCase();
+        if (st === "active") o.Status = "Active";
+        else if (st === "terminated") o.Status = "Terminated";
+        else if (!st) o.Status = o.TerminationDate ? "Terminated" : "Active";
+        return o;
+      }
+
+      async function loadData() {
+        lastLoadOk = true;
+        if (IS_PREVIEW) {
+          if (!allEmployees.length)
+            allEmployees = SAMPLE_DATA.map((e) => ({ ...e }));
+          setBadge("bi-info-circle", "warning", "Mode Preview (isi API_URL)");
+          updateDashboard();
+          return;
+        }
+        if (!getToken()) {
+          lastLoadOk = false;
+          setBadge("bi-lock-fill", "secondary", "Terkunci");
+          showLock();
+          return;
+        }
+        try {
+          setBadge("bi-arrow-repeat", "primary", "Sinkronisasi...");
+          const json = await postAction({ action: "list" });
+          const raw = json.data || [];
+          allEmployees = raw.map(normalizeRecord);
+          const hasFields =
+            allEmployees.length &&
+            allEmployees.some((e) => e.Department || e.FullName);
+          if (allEmployees.length && !hasFields) {
+            console.warn("Contoh data dari API:", raw[0]);
+            setBadge(
+              "bi-exclamation-triangle-fill",
+              "danger",
+              "Format data salah: deploy ulang Apps Script (New version)",
+            );
+          } else {
+            setBadge("bi-check-circle-fill", "success", "Live Google Sheets");
+          }
+          updateDashboard();
+        } catch (err) {
+          lastLoadOk = false;
+          if (err instanceof AuthError) {
+            setBadge("bi-lock-fill", "secondary", "Terkunci");
+            return;
+          }
+          setBadge("bi-exclamation-triangle-fill", "danger", "Gagal Koneksi");
+          console.error(err);
+        }
+      }
+
+      // ---------- SLICER ----------
+      const SLICERS = [
+        {
+          key: "Department",
+          label: "Departemen",
+          get: (e) => e.Department || "Other",
+        },
+        { key: "Status", label: "Status", get: (e) => e.Status || "-" },
+        { key: "Gender", label: "Gender", get: (e) => e.Gender || "-" },
+        {
+          key: "Rating",
+          label: "Performance Rating",
+          get: (e) => String(e.PerformanceRating || "-"),
+        },
+      ];
+      const sel = {};
+      SLICERS.forEach((s) => (sel[s.key] = new Set()));
+
+      function filteredEmployees() {
+        return allEmployees.filter((e) =>
+          SLICERS.every((s) => !sel[s.key].size || sel[s.key].has(s.get(e))),
+        );
+      }
+
+      function toggleSlicer(key, val) {
+        if (sel[key].has(val)) sel[key].delete(val);
+        else sel[key].add(val);
+      }
+
+      function renderSlicers() {
+        document.getElementById("slicerGroups").innerHTML = SLICERS.map((s) => {
+          const vals = [...new Set(allEmployees.map(s.get))].sort((a, b) =>
+            s.key === "Rating" ? Number(a) - Number(b) : a.localeCompare(b),
+          );
+          const wide =
+            s.key === "Department" ? "col-12" : "col-12 col-sm-6 col-lg-12";
+          return (
+            `<div class="${wide}"><div class="slicer-label">${s.label}</div><div class="d-flex flex-wrap gap-2">` +
+            vals
+              .map(
+                (v) =>
+                  `<button type="button" class="chip ${sel[s.key].has(v) ? "on" : ""}" aria-pressed="${sel[s.key].has(v)}" data-k="${s.key}" data-v="${esc(v)}">${s.key === "Rating" && v !== "-" ? "★ " : ""}${esc(v)}</button>`,
+              )
+              .join("") +
+            `</div></div>`
+          );
+        }).join("");
+      }
+
+      document.getElementById("slicerGroups").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        toggleSlicer(chip.dataset.k, chip.dataset.v);
+        const on = sel[chip.dataset.k].has(chip.dataset.v);
+        chip.classList.toggle("on", on);
+        chip.setAttribute("aria-pressed", on);
+        updateDashboard(false); // tanpa membangun ulang chip agar fokus keyboard tetap
+      });
+      document.getElementById("slicerReset").addEventListener("click", () => {
+        SLICERS.forEach((s) => sel[s.key].clear());
+        updateDashboard(true);
+      });
+
+      function updateDashboard(rebuildSlicers = true) {
+        if (rebuildSlicers) renderSlicers();
+        const data = filteredEmployees();
+        const total = data.length;
+        const activeList = data.filter((e) => e.Status === "Active");
+        const termCount = data.filter((e) => e.Status === "Terminated").length;
+        const filtering = SLICERS.some((s) => sel[s.key].size);
+        document.getElementById("slicerCount").innerText = filtering
+          ? `Menampilkan ${total.toLocaleString()} dari ${allEmployees.length.toLocaleString()} data`
+          : `Semua data (${allEmployees.length.toLocaleString()})`;
+        document.getElementById("slicerReset").disabled = !filtering;
+        const nActive = SLICERS.reduce((n, s) => n + sel[s.key].size, 0);
+        const badge = document.getElementById("slicerBadge");
+        badge.hidden = !nActive;
+        badge.innerText = nActive;
+        const activePct = total
+          ? ((activeList.length / total) * 100).toFixed(1)
+          : 0;
+        const termPct = total ? ((termCount / total) * 100).toFixed(1) : 0;
+        const avgSal = activeList.length
+          ? Math.round(
+              activeList.reduce((s, e) => s + Number(e.Salary || 0), 0) /
+                activeList.length,
+            )
+          : 0;
+        const avgRat = activeList.length
+          ? (
+              activeList.reduce(
+                (s, e) => s + Number(e.PerformanceRating || 0),
+                0,
+              ) / activeList.length
+            ).toFixed(2)
+          : 0;
+
+        document.getElementById("totalEmp").innerText = total.toLocaleString();
+        document.getElementById("activeEmp").innerText =
+          activeList.length.toLocaleString();
+        document.getElementById("activeRate").innerText =
+          `${activePct}% dari populasi`;
+        document.getElementById("termEmp").innerText =
+          termCount.toLocaleString();
+        document.getElementById("termRate").innerText =
+          `Turnover rate: ${termPct}%`;
+        document.getElementById("avgSalary").innerText =
+          `$${avgSal.toLocaleString()}`;
+        document.getElementById("avgRating").innerText =
+          `Rata-rata Rating: ${avgRat} / 5.0`;
+
+        renderOverviewCharts(data, activeList);
+        renderTable();
+      }
+
+      function chartPickDept(depts, els) {
+        if (!els.length) return;
+        toggleSlicer("Department", depts[els[0].index]);
+        setTimeout(() => updateDashboard(true), 0); // tunda agar grafik tidak dihancurkan saat event berjalan
+      }
+
+      function renderOverviewCharts(data, activeList) {
+        const deptMap = {};
+        data.forEach((e) => {
+          const d = e.Department || "Other";
+          if (!deptMap[d])
+            deptMap[d] = { active: 0, term: 0, salSum: 0, count: 0 };
+          if (e.Status === "Active") deptMap[d].active++;
+          else deptMap[d].term++;
+          deptMap[d].salSum += Number(e.Salary || 0);
+          deptMap[d].count++;
+        });
+        const depts = Object.keys(deptMap);
+        const avgSalaries = depts.map((d) =>
+          Math.round(deptMap[d].salSum / deptMap[d].count),
+        );
+
+        Object.values(charts).forEach((c) => c.destroy());
+
+        charts.dept = new Chart(document.getElementById("deptChart"), {
+          type: "bar",
+          data: {
+            labels: depts,
+            datasets: [
+              {
+                label: "Active",
+                data: depts.map((d) => deptMap[d].active),
+                backgroundColor: "#2563eb",
+                borderRadius: 4,
+              },
+              {
+                label: "Terminated",
+                data: depts.map((d) => deptMap[d].term),
+                backgroundColor: "#cbd5e1",
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { position: "top" } },
+            onClick: (ev, els) => chartPickDept(depts, els),
+            onHover: (ev, els) => {
+              ev.native.target.style.cursor = els.length
+                ? "pointer"
+                : "default";
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } },
+            },
+          },
+        });
+
+        charts.salary = new Chart(document.getElementById("salaryChart"), {
+          type: "bar",
+          data: {
+            labels: depts,
+            datasets: [
+              {
+                label: "Avg Salary ($)",
+                data: avgSalaries,
+                backgroundColor: "#0ea5e9",
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            plugins: { legend: { display: false } },
+            onClick: (ev, els) => chartPickDept(depts, els),
+            onHover: (ev, els) => {
+              ev.native.target.style.cursor = els.length
+                ? "pointer"
+                : "default";
+            },
+            scales: {
+              x: { beginAtZero: true },
+              y: { grid: { display: false } },
+            },
+          },
+        });
+
+        const genderCount = { Male: 0, Female: 0, "Non-binary": 0 };
+        activeList.forEach((e) => {
+          if (genderCount[e.Gender] !== undefined) genderCount[e.Gender]++;
+        });
+        charts.gender = new Chart(document.getElementById("genderChart"), {
+          type: "doughnut",
+          data: {
+            labels: Object.keys(genderCount),
+            datasets: [
+              {
+                data: Object.values(genderCount),
+                backgroundColor: ["#3b82f6", "#ec4899", "#8b5cf6"],
+                borderWidth: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            cutout: "68%",
+            plugins: { legend: { position: "bottom" } },
+          },
+        });
+
+        const ratings = [1, 2, 3, 4, 5];
+        charts.rating = new Chart(document.getElementById("ratingChart"), {
+          type: "bar",
+          data: {
+            labels: ratings.map((r) => `Rating ${r}`),
+            datasets: [
+              {
+                label: "Jumlah Karyawan",
+                data: ratings.map(
+                  (r) =>
+                    activeList.filter((e) => Number(e.PerformanceRating) === r)
+                      .length,
+                ),
+                backgroundColor: "#10b981",
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, ticks: { precision: 0 } },
+            },
+          },
+        });
+
+        const top = [...depts]
+          .sort((a, b) => deptMap[b].active - deptMap[a].active)
+          .slice(0, 5);
+        document.getElementById("deptSummaryList").innerHTML = top
+          .map((d) => {
+            const pct = activeList.length
+              ? Math.round((deptMap[d].active / activeList.length) * 100)
+              : 0;
+            return `<div class="p-2 rounded bg-light">
+      <div class="d-flex justify-content-between small fw-medium mb-1"><span>${esc(d)}</span><span>${deptMap[d].active} org (${pct}%)</span></div>
+      <div class="progress" style="height:6px"><div class="progress-bar bg-primary" style="width:${pct}%"></div></div>
+    </div>`;
+          })
+          .join("");
+      }
+
+      function renderTable() {
+        const keyword = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const statusFilter = document.getElementById("statusFilter").value;
+        const filtered = allEmployees.filter((emp) => {
+          const okStatus =
+            statusFilter === "ALL" || emp.Status === statusFilter;
+          const text =
+            `${emp.EmployeeID} ${emp.FullName} ${emp.Department} ${emp.JobTitle}`.toLowerCase();
+          return okStatus && text.includes(keyword);
+        });
+        const tbody = document.getElementById("empTable");
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-4">Tidak ada data yang cocok.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = filtered
+          .slice(-30)
+          .reverse()
+          .map((emp) => {
+            const active = emp.Status === "Active";
+            const busy = busyIds.get(emp.EmployeeID);
+            return `<tr class="${busy ? "row-busy" : ""}">
+      <td class="fw-medium">${esc(emp.EmployeeID)}</td>
+      <td>${esc(emp.FullName)}</td>
+      <td>${esc(emp.Department)}</td>
+      <td>${esc(emp.JobTitle)}</td>
+      <td>${esc(emp.Gender || "-")}</td>
+      <td>$${Number(emp.Salary || 0).toLocaleString()}</td>
+      <td>⭐ ${esc(emp.PerformanceRating || "-")}</td>
+      <td><span class="badge ${active ? "badge-soft-success" : "badge-soft-danger"}">${esc(emp.Status)}</span></td>
+      <td class="text-nowrap">${esc(emp.TerminationDate || "-")}</td>
+      <td class="text-nowrap">
+        <button class="btn btn-sm btn-outline-primary" data-act="edit" data-id="${esc(emp.EmployeeID)}" title="Update status" ${busy ? "disabled" : ""}>${busy === "update" ? '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' : '<i class="bi bi-pencil-square"></i>'}</button>
+        <button class="btn btn-sm btn-outline-danger" data-act="delete" data-id="${esc(emp.EmployeeID)}" title="Hapus" ${busy ? "disabled" : ""}>${busy === "delete" ? '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' : '<i class="bi bi-trash"></i>'}</button>
+      </td>
+    </tr>`;
+          })
+          .join("");
+      }
+
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", renderTable);
+      document
+        .getElementById("statusFilter")
+        .addEventListener("change", renderTable);
+      document.getElementById("empTable").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-id]");
+        if (!btn) return;
+        if (btn.dataset.act === "edit") openEdit(btn.dataset.id);
+        else deleteEmp(btn.dataset.id);
+      });
+
+      // Tambah data
+      document
+        .getElementById("addForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const record = {
+            EmployeeID: document.getElementById("empId").value.trim(),
+            FullName: document.getElementById("fullName").value.trim(),
+            Department: document.getElementById("dept").value,
+            JobTitle: document.getElementById("jobTitle").value.trim(),
+            Email: "new.employee@pnrao.com",
+            Gender: document.getElementById("gender").value,
+            HireDate: document.getElementById("hireDate").value || todayStr(),
+            Salary: Number(document.getElementById("salary").value),
+            PerformanceRating: Number(document.getElementById("rating").value),
+            Status: "Active",
+          };
+          const btn = e.target.querySelector("button[type=submit]");
+          const form = e.target;
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan';
+          const id = record.EmployeeID;
+          await runAction(
+            `Menyimpan karyawan ${id}...`,
+            `Karyawan ${id} berhasil ditambahkan`,
+            async () => {
+              if (IS_PREVIEW) {
+                await sleep(600);
+                if (allEmployees.some((x) => String(x.EmployeeID) === id))
+                  throw new Error(`EmployeeID ${id} sudah ada`);
+                allEmployees.push(record); // simpan di memori saja
+              } else {
+                await postAction({ action: "create", ...record });
+              }
+              form.reset();
+              document.getElementById("rating").value = 3;
+              document.getElementById("hireDate").value = todayStr();
+              await loadData();
+            },
+          );
+          btn.disabled = false;
+          btn.innerText = "Simpan";
+        });
+
+      // Update status + tanggal terminasi
+      const editModal = new bootstrap.Modal(
+        document.getElementById("editModal"),
+      );
+      let editingId = null;
+
+      function syncEditDate() {
+        const term =
+          document.getElementById("editStatus").value === "Terminated";
+        document.getElementById("editDateGroup").hidden = !term;
+        document.getElementById("editDate").required = term;
+        document.getElementById("editHint").innerText = term
+          ? "Isi tanggal karyawan resmi tidak aktif."
+          : "Tanggal terminasi akan dikosongkan (karyawan aktif kembali).";
+      }
+
+      function openEdit(id) {
+        const emp = allEmployees.find(
+          (e) => String(e.EmployeeID) === String(id),
+        );
+        if (!emp) return;
+        editingId = emp.EmployeeID;
+        document.getElementById("editInfo").innerHTML =
+          `<strong>${esc(emp.FullName)}</strong> (${esc(emp.EmployeeID)})<br>${esc(emp.JobTitle)} · ${esc(emp.Department)}` +
+          `<br>Status saat ini: ${esc(emp.Status)}${emp.HireDate ? " · Masuk: " + esc(emp.HireDate) : ""}`;
+        document.getElementById("editStatus").value =
+          emp.Status === "Terminated" ? "Terminated" : "Active";
+        document.getElementById("editDate").value = DATE_RE.test(
+          emp.TerminationDate,
+        )
+          ? emp.TerminationDate
+          : todayStr();
+        document.getElementById("editError").innerText = "";
+        syncEditDate();
+        editModal.show();
+      }
+      document
+        .getElementById("editStatus")
+        .addEventListener("change", syncEditDate);
+
+      document
+        .getElementById("editForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const emp = allEmployees.find((x) => x.EmployeeID === editingId);
+          const status = document.getElementById("editStatus").value;
+          const date =
+            status === "Terminated"
+              ? document.getElementById("editDate").value
+              : "";
+          const err = document.getElementById("editError");
+          err.innerText = "";
+          if (status === "Terminated") {
+            if (!DATE_RE.test(date)) {
+              err.innerText = "Tanggal terminasi wajib diisi.";
+              return;
+            }
+            if (emp && DATE_RE.test(emp.HireDate) && date < emp.HireDate) {
+              err.innerText =
+                "Tanggal terminasi tidak boleh sebelum tanggal masuk (" +
+                emp.HireDate +
+                ").";
+              return;
+            }
+          }
+          const btn = document.getElementById("editSave");
+          const id = editingId;
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+          busyIds.set(id, "update");
+          renderTable();
+          const label =
+            status === "Terminated" ? `Terminated (${date})` : "Active";
+          const res = await runAction(
+            `Memperbarui status ${id}...`,
+            `Status ${id} diubah menjadi ${label}`,
+            async () => {
+              if (IS_PREVIEW) {
+                await sleep(600);
+                emp.Status = status;
+                emp.TerminationDate = date;
+              } else {
+                await postAction({
+                  action: "update",
+                  EmployeeID: id,
+                  Status: status,
+                  TerminationDate: date,
+                });
+              }
+              editModal.hide();
+              await loadData();
+            },
+          );
+          if (!res.ok) err.innerText = "Gagal menyimpan: " + res.error;
+          busyIds.delete(id);
+          renderTable();
+          btn.disabled = false;
+          btn.innerText = "Simpan perubahan";
+        });
+
+      // Hapus data
+      async function deleteEmp(id) {
+        if (busyIds.has(id)) return;
+        if (
+          !confirm(
+            `Hapus permanen data ${id}${IS_PREVIEW ? "" : " dari Google Sheets"}?`,
+          )
+        )
+          return;
+        busyIds.set(id, "delete");
+        renderTable();
+        await runAction(
+          `Menghapus data ${id}...`,
+          `Data ${id} berhasil dihapus`,
+          async () => {
+            if (IS_PREVIEW) {
+              await sleep(600);
+              allEmployees = allEmployees.filter((e) => e.EmployeeID !== id);
+            } else {
+              await postAction({ action: "delete", EmployeeID: id });
+            }
+            await loadData();
+          },
+        );
+        busyIds.delete(id);
+        renderTable();
+      }
+
+      // Klik di luar slicer (atau tekan Esc) menutup panel filter pada layar kecil
+      const slicerBody = document.getElementById("slicerBody");
+      const slicerCollapse = bootstrap.Collapse.getOrCreateInstance(
+        slicerBody,
+        { toggle: false },
+      );
+      const closeSlicer = () => {
+        if (slicerBody.classList.contains("show")) slicerCollapse.hide();
+      };
+      document.addEventListener("click", (e) => {
+        if (!e.target.isConnected) return; // elemen yang baru dibangun ulang bukan "di luar"
+        if (e.target.closest(".slicer-card")) return; // klik di dalam slicer: tetap terbuka
+        closeSlicer();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeSlicer();
+      });
+
+      // Tinggi navbar bisa berubah (menu membungkus di layar kecil); slicer sticky mengikutinya
+      const navEl = document.querySelector(".navbar-custom");
+      const syncNavH = () =>
+        document.documentElement.style.setProperty(
+          "--nav-h",
+          navEl.offsetHeight + "px",
+        );
+      syncNavH();
+      new ResizeObserver(syncNavH).observe(navEl);
+
+      document.getElementById("hireDate").value = todayStr();
+      document.getElementById("logoutBtn").hidden = IS_PREVIEW || !getToken();
+      loadData();
+    </script>
+  </body>
+</html>
